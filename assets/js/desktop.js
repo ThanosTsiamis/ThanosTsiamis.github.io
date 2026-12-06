@@ -26,6 +26,20 @@
       var recycleStatus = document.getElementById("recycle-status");
       var recycleEmpty = document.getElementById("recycle-empty");
       var recycleClose = document.getElementById("recycle-close");
+      var helpDialog = document.getElementById("help-dialog");
+      var helpClose = document.getElementById("help-close");
+      var runDialog = document.getElementById("run-dialog");
+      var runInput = document.getElementById("run-input");
+      var runError = document.getElementById("run-error");
+      var runCancel = document.getElementById("run-cancel");
+      var runBrowse = document.getElementById("run-browse");
+      var notepadWindow = document.getElementById("notepad-window");
+      var notepadClose = document.getElementById("notepad-close");
+      var bannerAd = document.getElementById("banner-ad");
+      var bannerAdClose = document.getElementById("banner-ad-close");
+      var screensaverCanvas = document.getElementById("screensaver-canvas");
+      var programsBtn = document.getElementById("start-programs");
+      var mainContent = document.getElementById("main-content");
       var desktopMenu = document.getElementById("desktop-menu");
       var bootScreen = document.getElementById("boot-screen");
       var bootProgress = document.getElementById("boot-progress");
@@ -45,6 +59,13 @@
       var networkConnected = true;
       var virusState = { active: false, spawnTimer: null, stopTimer: null, popups: 0 };
       var recycleCount = 3;
+      var sparkleEnabled = false;
+      var lastSparkleAt = 0;
+      var screensaverActive = false;
+      var screensaverFrame = 0;
+      var screensaverShapes = [];
+      var screensaverIdleTimer = 0;
+      var screensaverHue = 0;
 
       function showSecret(message) {
         secretToast.textContent = message;
@@ -77,8 +98,12 @@
       function closeSystemDialogs() {
         myComputerDialog.classList.remove("show");
         recycleDialog.classList.remove("show");
+        helpDialog.classList.remove("show");
+        runDialog.classList.remove("show");
         myComputerDialog.setAttribute("aria-hidden", "true");
         recycleDialog.setAttribute("aria-hidden", "true");
+        helpDialog.setAttribute("aria-hidden", "true");
+        runDialog.setAttribute("aria-hidden", "true");
       }
 
       function openMyComputerDialog() {
@@ -96,6 +121,204 @@
         updateRecycleStatus();
         recycleDialog.classList.add("show");
         recycleDialog.setAttribute("aria-hidden", "false");
+      }
+
+      function reducedMotion() {
+        return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      }
+
+      function openHelpDialog() {
+        closeSystemDialogs();
+        helpDialog.classList.add("show");
+        helpDialog.setAttribute("aria-hidden", "false");
+      }
+
+      function closeNotepad() {
+        notepadWindow.classList.remove("show");
+        notepadWindow.setAttribute("aria-hidden", "true");
+      }
+
+      function openNotepad() {
+        notepadWindow.classList.add("show");
+        notepadWindow.setAttribute("aria-hidden", "false");
+      }
+
+      function openRunDialog() {
+        closeSystemDialogs();
+        runError.textContent = "";
+        runDialog.classList.add("show");
+        runDialog.setAttribute("aria-hidden", "false");
+        window.setTimeout(function () { runInput.focus(); runInput.select(); }, 30);
+      }
+
+      function closeAllMenus() {
+        Array.prototype.slice.call(document.querySelectorAll(".menu.open")).forEach(function (menu) {
+          menu.classList.remove("open");
+          var btn = menu.querySelector(".menu-btn");
+          if (btn) btn.setAttribute("aria-expanded", "false");
+        });
+      }
+
+      function toggleBannerAd() {
+        var willShow = bannerAd.hidden;
+        bannerAd.hidden = !willShow;
+        showSecret(willShow ? "Banner ad displayed. You asked for this." : "Banner ad dismissed.");
+      }
+
+      function toggleSparkleTrail() {
+        if (reducedMotion()) {
+          showSecret("Sparkle trail stays off: reduced motion respected.");
+          return;
+        }
+        sparkleEnabled = !sparkleEnabled;
+        showSecret(sparkleEnabled ? "Sparkle trail on. Fabulous." : "Sparkle trail off.");
+      }
+
+      function spawnSparkle(x, y) {
+        var glyphs = ["✦", "✧", "✶", "*"];
+        var colors = ["#ffb800", "#000080", "#d40000", "#008080"];
+        var el = document.createElement("span");
+        el.className = "sparkle";
+        el.setAttribute("aria-hidden", "true");
+        el.textContent = glyphs[Math.floor(Math.random() * glyphs.length)];
+        el.style.left = x + "px";
+        el.style.top = y + "px";
+        el.style.color = colors[Math.floor(Math.random() * colors.length)];
+        document.body.appendChild(el);
+        window.setTimeout(function () { el.remove(); }, 800);
+      }
+
+      function makeSaverShape(width, height) {
+        var points = [];
+        for (var i = 0; i < 5; i++) {
+          points.push({
+            x: 40 + Math.random() * Math.max(60, width - 80),
+            y: 40 + Math.random() * Math.max(60, height - 80),
+            vx: (Math.random() * 2 + 0.6) * (Math.random() < 0.5 ? -1 : 1),
+            vy: (Math.random() * 2 + 0.6) * (Math.random() < 0.5 ? -1 : 1)
+          });
+        }
+        return points;
+      }
+
+      function drawScreensaver() {
+        if (!screensaverActive) return;
+        var ctx = screensaverCanvas.getContext("2d");
+        var width = screensaverCanvas.width;
+        var height = screensaverCanvas.height;
+        ctx.fillStyle = "rgba(0, 0, 0, 0.12)";
+        ctx.fillRect(0, 0, width, height);
+        screensaverHue = (screensaverHue + 2) % 360;
+        screensaverShapes.forEach(function (shape, shapeIndex) {
+          ctx.beginPath();
+          shape.forEach(function (point, pointIndex) {
+            point.x += point.vx;
+            point.y += point.vy;
+            if (point.x < 12 || point.x > width - 12) point.vx = -point.vx;
+            if (point.y < 12 || point.y > height - 12) point.vy = -point.vy;
+            point.x = Math.max(12, Math.min(width - 12, point.x));
+            point.y = Math.max(12, Math.min(height - 12, point.y));
+            if (pointIndex === 0) ctx.moveTo(point.x, point.y);
+            else ctx.lineTo(point.x, point.y);
+          });
+          ctx.closePath();
+          ctx.strokeStyle = "hsl(" + ((screensaverHue + shapeIndex * 110) % 360) + ", 100%, 62%)";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        });
+        screensaverFrame = window.requestAnimationFrame(drawScreensaver);
+      }
+
+      function startScreensaver() {
+        if (screensaverActive || !screensaverCanvas) return;
+        screensaverCanvas.width = window.innerWidth;
+        screensaverCanvas.height = window.innerHeight;
+        var ctx = screensaverCanvas.getContext("2d");
+        ctx.fillStyle = "#000";
+        ctx.fillRect(0, 0, screensaverCanvas.width, screensaverCanvas.height);
+        screensaverShapes = [
+          makeSaverShape(screensaverCanvas.width, screensaverCanvas.height),
+          makeSaverShape(screensaverCanvas.width, screensaverCanvas.height)
+        ];
+        screensaverCanvas.classList.add("active");
+        screensaverCanvas.setAttribute("aria-hidden", "false");
+        screensaverActive = true;
+        window.clearTimeout(screensaverIdleTimer);
+        drawScreensaver();
+      }
+
+      function stopScreensaver() {
+        if (!screensaverActive) return;
+        screensaverActive = false;
+        window.cancelAnimationFrame(screensaverFrame);
+        screensaverCanvas.classList.remove("active");
+        screensaverCanvas.setAttribute("aria-hidden", "true");
+        scheduleScreensaver();
+      }
+
+      function scheduleScreensaver() {
+        window.clearTimeout(screensaverIdleTimer);
+        if (reducedMotion()) return;
+        screensaverIdleTimer = window.setTimeout(startScreensaver, 60000);
+      }
+
+      function runCommand(rawCommand) {
+        var command = (rawCommand || "").trim().toLowerCase().replace(/[’‘]/g, "'");
+        command = command.replace(/^c:[\\/]/, "");
+        var slash = Math.max(command.lastIndexOf("/"), command.lastIndexOf("\\"));
+        if (slash !== -1) command = command.slice(slash + 1);
+        command = command.replace(/\.(exe|com|bat|scr)$/, "").trim();
+        var pages = {
+          "": null, "home": "/", "index": "/",
+          "projects": "/projects/", "project": "/projects/",
+          "cv": "/cv/", "resume": "/cv/",
+          "contact": "/contact/", "mail": "/contact/", "email": "/contact/",
+          "guestbook": "/guestbook/", "sign": "/guestbook/",
+          "whats-new": "/whats-new/", "what's new": "/whats-new/", "news": "/whats-new/", "new": "/whats-new/",
+          "links": "/links/", "link": "/links/", "blogroll": "/links/",
+          "about": "/about/", "404": "/404.html"
+        };
+        if (command === "minesweeper" || command === "mine" || command === "winmine") {
+          document.getElementById("icon-minesweeper").click();
+          return true;
+        }
+        if (command === "solitaire" || command === "cards") {
+          document.getElementById("icon-solitaire").click();
+          return true;
+        }
+        if (command === "notepad" || command === "readme") { openNotepad(); return true; }
+        if (command === "help") { openHelpDialog(); return true; }
+        if (command === "screensaver" || command === "mystify" || command === "pipes") { startScreensaver(); return true; }
+        if (command === "print") { window.print(); return true; }
+        if (Object.prototype.hasOwnProperty.call(pages, command)) {
+          if (pages[command]) window.location.href = pages[command];
+          else runError.textContent = "Please type a page or program name first.";
+          return true;
+        }
+        return false;
+      }
+
+      function makeAppDraggable(windowElement, handle) {
+        if (!windowElement || !handle) return;
+        handle.addEventListener("pointerdown", function (event) {
+          if (event.target.closest("button")) return;
+          var rect = windowElement.getBoundingClientRect();
+          var offsetX = event.clientX - rect.left;
+          var offsetY = event.clientY - rect.top;
+          windowElement.style.left = rect.left + "px";
+          windowElement.style.top = rect.top + "px";
+          try { handle.setPointerCapture(event.pointerId); } catch (e) {}
+          function move(ev) {
+            windowElement.style.left = Math.max(0, Math.min(window.innerWidth - 60, ev.clientX - offsetX)) + "px";
+            windowElement.style.top = Math.max(0, Math.min(window.innerHeight - 40, ev.clientY - offsetY)) + "px";
+          }
+          function up() {
+            handle.removeEventListener("pointermove", move);
+            handle.removeEventListener("pointerup", up);
+          }
+          handle.addEventListener("pointermove", move);
+          handle.addEventListener("pointerup", up);
+        });
       }
 
       function openDesktopMenu(x, y) {
@@ -415,6 +638,9 @@
         startMenu.classList.remove("open");
         startBtn.classList.remove("pressed");
         startMenu.setAttribute("aria-hidden", "true");
+        var wrap = programsBtn ? programsBtn.closest(".start-submenu-wrap") : null;
+        if (wrap) wrap.classList.remove("open");
+        if (programsBtn) programsBtn.setAttribute("aria-expanded", "false");
       }
 
       function toggleStartMenu() {
@@ -504,6 +730,9 @@
       });
 
       document.addEventListener("click", function (event) {
+        if (!event.target.closest(".menubar")) {
+          closeAllMenus();
+        }
         if (!startMenu.contains(event.target) && event.target !== startBtn) {
           closeStartMenu();
         }
@@ -538,10 +767,16 @@
         } else if (action === "party") {
           document.body.classList.toggle("party-mode");
           showSecret("Party mode toggled.");
+        } else if (action === "banner") {
+          toggleBannerAd();
+        } else if (action === "sparkles") {
+          toggleSparkleTrail();
+        } else if (action === "screensaver") {
+          startScreensaver();
         } else if (action === "virus") {
           startVirusPrank();
         } else if (action === "about") {
-          showSecret("Thanos Tsiamis - Windows 98 edition.");
+          openNotepad();
         }
         closeDesktopMenu();
       });
@@ -562,6 +797,183 @@
         updateRecycleStatus();
         showSecret("Recycle Bin emptied.");
       });
+
+      function handleMenuAction(action) {
+        if (action === "print") {
+          window.print();
+        } else if (action === "save-page") {
+          try {
+            var blob = new Blob(["<!doctype html>\n" + document.documentElement.outerHTML], { type: "text/html" });
+            var link = document.createElement("a");
+            link.href = window.URL.createObjectURL(blob);
+            link.download = "saved-page.html";
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            window.setTimeout(function () { window.URL.revokeObjectURL(link.href); }, 1000);
+            showSecret("Page saved as saved-page.html.");
+          } catch (e) {
+            showSecret("Save failed in this browser.");
+          }
+        } else if (action === "close-window") {
+          closeBtn.click();
+        } else if (action === "copy-url") {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(window.location.href).then(function () {
+              showSecret("Page address copied.");
+            }, function () {
+              showSecret("Copy failed — grab it from the address bar.");
+            });
+          } else {
+            showSecret("Copy unavailable here — grab it from the address bar.");
+          }
+        } else if (action === "select-all") {
+          var selection = window.getSelection();
+          if (selection && mainContent) {
+            selection.selectAllChildren(mainContent);
+            showSecret("Content selected.");
+          }
+        } else if (action === "refresh") {
+          window.location.reload();
+        } else if (action === "scanlines") {
+          document.body.classList.toggle("scanlines");
+          showSecret("Scanlines toggled.");
+        } else if (action === "party") {
+          document.body.classList.toggle("party-mode");
+          showSecret("Party mode toggled.");
+        } else if (action === "fullscreen") {
+          if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+            var request = document.documentElement.requestFullscreen();
+            if (request && request.catch) {
+              request.catch(function () { showSecret("Full screen unavailable here."); });
+            }
+          } else if (document.exitFullscreen) {
+            document.exitFullscreen();
+          }
+        } else if (action === "help") {
+          openHelpDialog();
+        } else if (action === "notepad") {
+          openNotepad();
+        } else if (action === "screensaver") {
+          startScreensaver();
+        }
+      }
+
+      Array.prototype.slice.call(document.querySelectorAll(".menu-btn")).forEach(function (btn) {
+        var menu = btn.closest(".menu");
+        btn.addEventListener("click", function (event) {
+          event.stopPropagation();
+          var wasOpen = menu.classList.contains("open");
+          closeAllMenus();
+          if (!wasOpen) {
+            menu.classList.add("open");
+            btn.setAttribute("aria-expanded", "true");
+          }
+        });
+        btn.addEventListener("mouseenter", function () {
+          if (document.querySelector(".menu.open") && !menu.classList.contains("open")) {
+            closeAllMenus();
+            menu.classList.add("open");
+            btn.setAttribute("aria-expanded", "true");
+          }
+        });
+      });
+
+      Array.prototype.slice.call(document.querySelectorAll("[data-menu-action]")).forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          handleMenuAction(btn.getAttribute("data-menu-action"));
+          closeAllMenus();
+        });
+      });
+
+      helpClose.addEventListener("click", function () {
+        helpDialog.classList.remove("show");
+        helpDialog.setAttribute("aria-hidden", "true");
+      });
+
+      notepadClose.addEventListener("click", closeNotepad);
+
+      runCancel.addEventListener("click", function () {
+        runDialog.classList.remove("show");
+        runDialog.setAttribute("aria-hidden", "true");
+      });
+
+      runBrowse.addEventListener("click", function () {
+        showSecret("Browse is decorative. Type the name — you know you want to.");
+      });
+
+      runDialog.addEventListener("submit", function (event) {
+        event.preventDefault();
+        var ok = runCommand(runInput.value);
+        if (!ok) {
+          runError.textContent = "Cannot find '" + runInput.value.trim() + "'. Check the spelling and try again.";
+          playErrorSound();
+          runInput.select();
+        } else if (!runError.textContent) {
+          runDialog.classList.remove("show");
+          runDialog.setAttribute("aria-hidden", "true");
+        }
+      });
+
+      if (programsBtn) {
+        programsBtn.addEventListener("click", function (event) {
+          event.stopPropagation();
+          var wrap = programsBtn.closest(".start-submenu-wrap");
+          var willOpen = !wrap.classList.contains("open");
+          wrap.classList.toggle("open", willOpen);
+          programsBtn.setAttribute("aria-expanded", String(willOpen));
+        });
+      }
+
+      // Registered before the legacy close-on-any-click handler below;
+      // stopImmediatePropagation keeps handled actions from double-closing.
+      startMenu.addEventListener("click", function (event) {
+        var btn = event.target.closest("[data-start-action]");
+        if (!btn) return;
+        event.stopImmediatePropagation();
+        closeStartMenu();
+        var action = btn.getAttribute("data-start-action");
+        if (action === "notepad") openNotepad();
+        else if (action === "screensaver") startScreensaver();
+        else if (action === "help") openHelpDialog();
+        else if (action === "run") openRunDialog();
+      });
+
+      bannerAdClose.addEventListener("click", function () {
+        bannerAd.hidden = true;
+        showSecret("Banner ad dismissed.");
+      });
+
+      makeAppDraggable(notepadWindow, notepadWindow.querySelector(".app-titlebar"));
+      makeAppDraggable(runDialog, runDialog.querySelector(".system-dialog-title"));
+      makeAppDraggable(helpDialog, helpDialog.querySelector(".system-dialog-title"));
+
+      var lastIdleReset = 0;
+      function noteActivity(fromPointer) {
+        if (screensaverActive) { stopScreensaver(); return; }
+        var now = Date.now();
+        if (fromPointer && now - lastIdleReset < 800) return;
+        lastIdleReset = now;
+        scheduleScreensaver();
+      }
+      document.addEventListener("pointermove", function (event) {
+        noteActivity(true);
+        if (sparkleEnabled && Date.now() - lastSparkleAt > 45) {
+          lastSparkleAt = Date.now();
+          spawnSparkle(event.clientX, event.clientY);
+        }
+      });
+      document.addEventListener("touchstart", function () { noteActivity(false); }, { passive: true });
+      document.addEventListener("pointerdown", function () { noteActivity(false); });
+      document.addEventListener("keydown", function (event) {
+        if (screensaverActive) {
+          event.stopPropagation();
+          stopScreensaver();
+        } else {
+          noteActivity(false);
+        }
+      }, true);
+      scheduleScreensaver();
 
       document.addEventListener("keydown", function (event) {
         var key = (event.key || "").toLowerCase();
@@ -589,9 +1001,11 @@
 
         if (event.key === "Escape") {
           closeStartMenu();
+          closeAllMenus();
           closeBsod();
           stopVirusPrank();
           closeSystemDialogs();
+          closeNotepad();
         }
       });
 
@@ -669,24 +1083,51 @@
           if (window.sessionStorage.getItem("boot-seen") === "1") return;
           window.sessionStorage.setItem("boot-seen", "1");
         } catch (e) {}
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
         bootScreen.classList.add("show");
         bootScreen.setAttribute("aria-hidden", "false");
+        bootScreen.title = "Click or press any key to skip";
         var progress = 0;
+        var finished = false;
+        function finishBoot() {
+          bootScreen.classList.remove("show");
+          bootScreen.setAttribute("aria-hidden", "true");
+          playStartupSound();
+        }
+        function completeBoot() {
+          if (finished) return;
+          finished = true;
+          window.clearInterval(timer);
+          window.removeEventListener("pointerdown", skipBoot, true);
+          window.removeEventListener("keydown", skipBoot, true);
+          window.setTimeout(finishBoot, 180);
+        }
+        function skipBoot() {
+          completeBoot();
+        }
         var timer = window.setInterval(function () {
           progress += 7;
           bootProgress.style.width = Math.min(progress, 100) + "%";
-          if (progress >= 100) {
-            window.clearInterval(timer);
-            window.setTimeout(function () {
-              bootScreen.classList.remove("show");
-              bootScreen.setAttribute("aria-hidden", "true");
-              playStartupSound();
-            }, 180);
-          }
+          if (progress >= 100) completeBoot();
         }, 42);
+        window.addEventListener("pointerdown", skipBoot, true);
+        window.addEventListener("keydown", skipBoot, true);
+      }
+
+      function updateHitCounter() {
+        var hitCounter = document.getElementById("hit-counter");
+        if (!hitCounter) return;
+        try {
+          var hits = parseInt(window.localStorage.getItem("hit-counter") || "0", 10);
+          if (isNaN(hits) || hits < 0) hits = 0;
+          hits += 1;
+          window.localStorage.setItem("hit-counter", String(hits));
+          hitCounter.textContent = ("000000" + hits).slice(-6);
+        } catch (e) {}
       }
 
       runBootScreen();
+      updateHitCounter();
       placeDesktopIconsAtDefault();
       updateClock();
       setInterval(updateClock, 60000);

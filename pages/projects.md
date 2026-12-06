@@ -12,7 +12,7 @@ permalink: /projects/
   <p>{{ site.data.projects.magnus_opus.description }}</p>
   {% assign award = site.data.projects.magnus_opus.award %}
   <div class="project-award">
-    <p class="project-award-label">🏆 {{ award.year }} {{ award.name }}</p>
+    <p class="project-award-label">★ {{ award.year }} {{ award.name }}</p>
     <p><strong>{{ award.publication }}</strong></p>
     <p>{{ award.authors }}</p>
     <p>In {{ award.venue }} (<strong>{{ award.name }}</strong>)</p>

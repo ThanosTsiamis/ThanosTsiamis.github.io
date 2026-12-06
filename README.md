@@ -5,9 +5,15 @@ Retro personal website built with Jekyll, styled as a Windows 98 desktop.
 ## Features
 
 - Windows 98 style shell (window, taskbar, start menu, tray, clock)
-- Desktop icons (`My Computer`, `Recycle Bin`, shortcuts)
+- Desktop icons (`My Computer`, `Recycle Bin`, per-page shortcuts, games)
 - Functional controls (minimize, maximize, close, restore)
 - Easter eggs and safe visual prank mode
+- Era-authentic homepage staples: marquee-style ticker, odometer hit
+  counter, 88x31 buttons, moderated guestbook (`_data/guestbook.yml`),
+  What's New changelog, Cool Links blogroll, single-member-for-now webring
+- Window-manager extras: Mystify screensaver (60 s idle), File/Edit/View/Help
+  menu bar, Start > Programs cascade, Run... dialog, Notepad (README.TXT),
+  opt-in banner-ad parody and sparkle cursor trail
 - CV/Projects/Home content driven by `_data/*.yml`
 - Regression tests to protect key functionality
 

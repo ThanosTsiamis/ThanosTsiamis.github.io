@@ -10,9 +10,11 @@ GEM
       http_parser.rb (~> 0)
     eventmachine (1.2.7)
     ffi (1.17.3-arm64-darwin)
+    ffi (1.17.3-x64-mingw-ucrt)
     ffi (1.17.3-x86_64-linux-gnu)
     forwardable-extended (2.6.0)
     google-protobuf (3.25.8-arm64-darwin)
+    google-protobuf (3.25.8-x64-mingw-ucrt)
     google-protobuf (3.25.8-x86_64-linux)
     http_parser.rb (0.8.1)
     i18n (1.14.8)
@@ -59,6 +61,8 @@ GEM
     safe_yaml (1.0.5)
     sass-embedded (1.58.3-arm64-darwin)
       google-protobuf (~> 3.21)
+    sass-embedded (1.58.3-x64-mingw-ucrt)
+      google-protobuf (~> 3.21)
     sass-embedded (1.58.3-x86_64-linux)
       google-protobuf (~> 3.21)
     terminal-table (3.0.2)
@@ -68,6 +72,7 @@ GEM
 
 PLATFORMS
   arm64-darwin-25
+  x64-mingw-ucrt
   x86_64-linux
 
 DEPENDENCIES

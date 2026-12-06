@@ -6,5 +6,11 @@
   url: /cv/
 - label: Contact
   url: /contact/
+- label: Guestbook
+  url: /guestbook/
+- label: What's New
+  url: /whats-new/
+- label: Links
+  url: /links/
 - label: About
   url: /about/

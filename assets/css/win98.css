@@ -12,6 +12,54 @@ body {
   color: #000;
 }
 
+body {
+  /* Room for the fixed taskbar */
+  padding-bottom: 42px;
+}
+
+::selection {
+  background: #000080;
+  color: #fff;
+}
+
+/* Chunky silver scrollbars, like the real thing (Chromium/WebKit) */
+::-webkit-scrollbar {
+  width: 16px;
+  height: 16px;
+}
+::-webkit-scrollbar-track {
+  background-color: #c0c0c0;
+  background-image: repeating-conic-gradient(#c0c0c0 0% 25%, #e4e4e4 0% 50%);
+  background-size: 2px 2px;
+}
+::-webkit-scrollbar-thumb {
+  background: #c0c0c0;
+  border: 2px solid #fff;
+  border-right-color: #444;
+  border-bottom-color: #444;
+}
+::-webkit-scrollbar-button {
+  background: #c0c0c0;
+  border: 2px solid #fff;
+  border-right-color: #444;
+  border-bottom-color: #444;
+}
+
+/* Dotted focus rectangle, exactly as nature intended */
+:focus-visible {
+  outline: 1px dotted #000;
+  outline-offset: -4px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .scanlines .desktop::after {
   content: "";
   position: absolute;
@@ -259,6 +307,24 @@ body.virus-mode .desktop {
   font-weight: bold;
 }
 
+.titlebar .title {
+  flex: 1;
+  margin-left: 5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.titlebar-icon {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  image-rendering: pixelated;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Crect x='1' y='2' width='14' height='12' fill='%23000'/%3E%3Crect x='3' y='4' width='10' height='3' fill='%23000080'/%3E%3Crect x='3' y='8' width='10' height='4' fill='%23c0c0c0'/%3E%3C/svg%3E");
+}
+
 .window-buttons {
   display: flex;
   gap: 3px;
@@ -281,7 +347,38 @@ body.virus-mode .desktop {
 }
 
 .window-content {
+  /* Sunken well, like a Win98 list box; page text itself is period serif */
+  margin: 6px;
   padding: 18px;
+  border: 2px solid #7f7f7f;
+  border-right-color: #fff;
+  border-bottom-color: #fff;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 17px;
+  line-height: 1.45;
+}
+
+.window-content .retro-form,
+.window-content .retro-btn,
+.window-content input,
+.window-content textarea {
+  font-family: "MS Sans Serif", Tahoma, Verdana, sans-serif;
+}
+
+.window-content h1 {
+  text-align: center;
+  color: #000080;
+}
+
+.window-content h2,
+.window-content h3 {
+  color: #000080;
+}
+
+.window-content hr {
+  border: 0;
+  border-top: 2px groove #c0c0c0;
+  margin: 14px 0;
 }
 
 .statusbar {
@@ -315,6 +412,12 @@ body.virus-mode .desktop {
 
 .top-nav a:hover {
   background: #d6d6d6;
+}
+
+.top-nav a[aria-current="page"] {
+  border-color: #555 #fff #fff #555;
+  background: #b3b3b3;
+  font-weight: bold;
 }
 
 h1,
@@ -496,14 +599,36 @@ h2 {
 }
 
 a {
-  color: #000080;
+  color: #0000ee;
+  text-decoration: underline;
+}
+
+a:visited {
+  color: #551a8b;
 }
 
 a:hover {
   color: #f00;
 }
 
+/* UI chrome links keep their own colours when visited */
+.desktop-icon:visited,
+.start-menu a:visited,
+.top-nav a:visited,
+.system-dialog-links a:visited {
+  color: inherit;
+}
+
+.desktop-icon:visited {
+  color: #fff;
+}
+
 .taskbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 65;
   height: 42px;
   display: flex;
   align-items: center;
@@ -535,7 +660,7 @@ a:hover {
   position: fixed;
   left: 8px;
   bottom: 44px;
-  width: 220px;
+  width: 248px;
   background: #c0c0c0;
   border: 2px solid #fff;
   border-right-color: #444;
@@ -549,11 +674,33 @@ a:hover {
   display: block;
 }
 
-.start-menu-head {
-  background: linear-gradient(to bottom, #000080, #1084d0);
+/* The vertical blue banner from a real Win98 Start menu */
+.start-menu-banner {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 28px;
+  background: linear-gradient(to right, #000080, #1084d0);
   color: #fff;
+  font-family: Tahoma, Verdana, sans-serif;
   font-weight: bold;
-  padding: 8px;
+  font-size: 20px;
+  letter-spacing: 1px;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  padding: 8px 4px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.start-menu-banner span {
+  font-weight: normal;
+  color: #c0c0c0;
+}
+
+.start-menu-inner {
+  margin-left: 28px;
 }
 
 .start-menu a {
@@ -1185,7 +1332,482 @@ button.card-slot {
   font-size: 14px;
 }
 
+
+/* --- Per-page pixel icons (house, folder, document, mail, book, notepad) --- */
+.pixel-home {
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2732%27%20height%3D%2732%27%20shape-rendering%3D%27crispEdges%27%3E%3Crect%20x%3D%2722%27%20y%3D%274%27%20width%3D%274%27%20height%3D%277%27%20fill%3D%27%23000%27%2F%3E%3Cpolygon%20points%3D%2716%2C3%2030%2C15%2026%2C15%2016%2C8%206%2C15%202%2C15%27%20fill%3D%27%23000%27%2F%3E%3Crect%20x%3D%276%27%20y%3D%2715%27%20width%3D%2720%27%20height%3D%2713%27%20fill%3D%27%23000%27%2F%3E%3Crect%20x%3D%278%27%20y%3D%2717%27%20width%3D%2716%27%20height%3D%279%27%20fill%3D%27%23fff%27%2F%3E%3Crect%20x%3D%2714%27%20y%3D%2720%27%20width%3D%275%27%20height%3D%276%27%20fill%3D%27%230080ff%27%2F%3E%3Crect%20x%3D%2720%27%20y%3D%2719%27%20width%3D%273%27%20height%3D%273%27%20fill%3D%27%23000%27%2F%3E%3C%2Fsvg%3E");
+}
+
+.pixel-folder {
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2732%27%20height%3D%2732%27%20shape-rendering%3D%27crispEdges%27%3E%3Crect%20x%3D%273%27%20y%3D%277%27%20width%3D%2711%27%20height%3D%274%27%20fill%3D%27%23000%27%2F%3E%3Crect%20x%3D%273%27%20y%3D%2710%27%20width%3D%2726%27%20height%3D%2717%27%20fill%3D%27%23000%27%2F%3E%3Crect%20x%3D%275%27%20y%3D%2712%27%20width%3D%2722%27%20height%3D%2713%27%20fill%3D%27%23ffff80%27%2F%3E%3Crect%20x%3D%277%27%20y%3D%2716%27%20width%3D%2718%27%20height%3D%272%27%20fill%3D%27%23d8d800%27%2F%3E%3C%2Fsvg%3E");
+}
+
+.pixel-document {
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2732%27%20height%3D%2732%27%20shape-rendering%3D%27crispEdges%27%3E%3Crect%20x%3D%278%27%20y%3D%273%27%20width%3D%2717%27%20height%3D%2726%27%20fill%3D%27%23000%27%2F%3E%3Crect%20x%3D%2710%27%20y%3D%275%27%20width%3D%2713%27%20height%3D%2722%27%20fill%3D%27%23fff%27%2F%3E%3Crect%20x%3D%2712%27%20y%3D%279%27%20width%3D%279%27%20height%3D%272%27%20fill%3D%27%23808080%27%2F%3E%3Crect%20x%3D%2712%27%20y%3D%2713%27%20width%3D%279%27%20height%3D%272%27%20fill%3D%27%23808080%27%2F%3E%3Crect%20x%3D%2712%27%20y%3D%2717%27%20width%3D%279%27%20height%3D%272%27%20fill%3D%27%23808080%27%2F%3E%3Crect%20x%3D%2712%27%20y%3D%2721%27%20width%3D%276%27%20height%3D%272%27%20fill%3D%27%23808080%27%2F%3E%3C%2Fsvg%3E");
+}
+
+.pixel-mail {
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2732%27%20height%3D%2732%27%20shape-rendering%3D%27crispEdges%27%3E%3Crect%20x%3D%273%27%20y%3D%278%27%20width%3D%2726%27%20height%3D%2717%27%20fill%3D%27%23000%27%2F%3E%3Crect%20x%3D%275%27%20y%3D%2710%27%20width%3D%2722%27%20height%3D%2713%27%20fill%3D%27%23fff%27%2F%3E%3Cpolygon%20points%3D%275%2C10%2016%2C18%2027%2C10%2027%2C13%2016%2C21%205%2C13%27%20fill%3D%27%23808080%27%2F%3E%3C%2Fsvg%3E");
+}
+
+.pixel-book {
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2732%27%20height%3D%2732%27%20shape-rendering%3D%27crispEdges%27%3E%3Crect%20x%3D%277%27%20y%3D%273%27%20width%3D%2719%27%20height%3D%2726%27%20fill%3D%27%23000%27%2F%3E%3Crect%20x%3D%279%27%20y%3D%275%27%20width%3D%2715%27%20height%3D%2722%27%20fill%3D%27%23000080%27%2F%3E%3Crect%20x%3D%2712%27%20y%3D%277%27%20width%3D%279%27%20height%3D%2718%27%20fill%3D%27%23fff%27%2F%3E%3Crect%20x%3D%2714%27%20y%3D%2711%27%20width%3D%275%27%20height%3D%272%27%20fill%3D%27%23808080%27%2F%3E%3Crect%20x%3D%2714%27%20y%3D%2715%27%20width%3D%275%27%20height%3D%272%27%20fill%3D%27%23808080%27%2F%3E%3Crect%20x%3D%2714%27%20y%3D%2719%27%20width%3D%275%27%20height%3D%272%27%20fill%3D%27%23808080%27%2F%3E%3C%2Fsvg%3E");
+}
+
+.pixel-notepad {
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2732%27%20height%3D%2732%27%20shape-rendering%3D%27crispEdges%27%3E%3Crect%20x%3D%278%27%20y%3D%272%27%20width%3D%273%27%20height%3D%276%27%20fill%3D%27%23000%27%2F%3E%3Crect%20x%3D%2714%27%20y%3D%272%27%20width%3D%273%27%20height%3D%276%27%20fill%3D%27%23000%27%2F%3E%3Crect%20x%3D%2720%27%20y%3D%272%27%20width%3D%273%27%20height%3D%276%27%20fill%3D%27%23000%27%2F%3E%3Crect%20x%3D%276%27%20y%3D%275%27%20width%3D%2720%27%20height%3D%2724%27%20fill%3D%27%23000%27%2F%3E%3Crect%20x%3D%278%27%20y%3D%278%27%20width%3D%2716%27%20height%3D%2719%27%20fill%3D%27%23ffffe1%27%2F%3E%3Crect%20x%3D%2710%27%20y%3D%2712%27%20width%3D%2712%27%20height%3D%272%27%20fill%3D%27%230000ee%27%2F%3E%3Crect%20x%3D%2710%27%20y%3D%2716%27%20width%3D%2712%27%20height%3D%272%27%20fill%3D%27%230000ee%27%2F%3E%3Crect%20x%3D%2710%27%20y%3D%2720%27%20width%3D%2712%27%20height%3D%272%27%20fill%3D%27%230000ee%27%2F%3E%3C%2Fsvg%3E");
+}
+
+.pixel-smiley {
+  display: block;
+  width: 24px;
+  height: 24px;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2724%27%20height%3D%2724%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%2710%27%20fill%3D%27%23ffff00%27%20stroke%3D%27%23000%27%20stroke-width%3D%272%27%2F%3E%3Crect%20x%3D%278%27%20y%3D%279%27%20width%3D%272%27%20height%3D%273%27%20fill%3D%27%23000%27%2F%3E%3Crect%20x%3D%2714%27%20y%3D%279%27%20width%3D%272%27%20height%3D%273%27%20fill%3D%27%23000%27%2F%3E%3Cpath%20d%3D%27M7%2014%20Q12%2019%2017%2014%27%20stroke%3D%27%23000%27%20stroke-width%3D%272%27%20fill%3D%27none%27%2F%3E%3C%2Fsvg%3E");
+}
+
+
+.mine-reset.face-dead .pixel-smiley {
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2724%27%20height%3D%2724%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%2710%27%20fill%3D%27%23ffff00%27%20stroke%3D%27%23000%27%20stroke-width%3D%272%27%2F%3E%3Cpath%20d%3D%27M7%208%20L11%2012%20M11%208%20L7%2012%20M13%208%20L17%2012%20M17%208%20L13%2012%27%20stroke%3D%27%23000%27%20stroke-width%3D%272%27%2F%3E%3Cpath%20d%3D%27M7%2017%20Q9%2015%2012%2017%20Q15%2019%2017%2017%27%20stroke%3D%27%23000%27%20stroke-width%3D%272%27%20fill%3D%27none%27%2F%3E%3C%2Fsvg%3E");
+}
+
+.mine-reset.face-win .pixel-smiley {
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2724%27%20height%3D%2724%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%2710%27%20fill%3D%27%23ffff00%27%20stroke%3D%27%23000%27%20stroke-width%3D%272%27%2F%3E%3Crect%20x%3D%274%27%20y%3D%278%27%20width%3D%277%27%20height%3D%274%27%20fill%3D%27%23000%27%2F%3E%3Crect%20x%3D%2713%27%20y%3D%278%27%20width%3D%277%27%20height%3D%274%27%20fill%3D%27%23000%27%2F%3E%3Crect%20x%3D%2711%27%20y%3D%279%27%20width%3D%272%27%20height%3D%271%27%20fill%3D%27%23000%27%2F%3E%3Cpath%20d%3D%27M7%2015%20Q12%2020%2017%2015%27%20stroke%3D%27%23000%27%20stroke-width%3D%272%27%20fill%3D%27none%27%2F%3E%3C%2Fsvg%3E");
+}
+
+.mine-reset {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* --- Marquee-style news ticker (CSS animation, pauses on hover) --- */
+.ticker {
+  margin: 14px 0;
+  padding: 5px 0;
+  overflow: hidden;
+  background: #fff;
+  border: 2px solid #7f7f7f;
+  border-right-color: #fff;
+  border-bottom-color: #fff;
+  font-family: "Courier New", monospace;
+  font-weight: bold;
+  font-size: 14px;
+  color: #000080;
+}
+
+.ticker-track {
+  display: flex;
+  width: max-content;
+  white-space: nowrap;
+  animation: ticker-scroll 24s linear infinite;
+}
+
+.ticker:hover .ticker-track {
+  animation-play-state: paused;
+}
+
+@keyframes ticker-scroll {
+  to { transform: translateX(-50%); }
+}
+
+/* --- Odometer hit counter in the footer --- */
+.hit-counter {
+  display: inline-block;
+  padding: 1px 5px;
+  background: #000;
+  color: #f22;
+  font-family: "Courier New", monospace;
+  font-weight: bold;
+  font-size: 15px;
+  letter-spacing: 3px;
+  border: 2px solid #7f7f7f;
+  border-right-color: #fff;
+  border-bottom-color: #fff;
+  vertical-align: middle;
+}
+
+/* --- 88x31 era buttons --- */
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.btn88 {
+  width: 88px;
+  height: 31px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-family: Tahoma, Verdana, sans-serif;
+  font-size: 9px;
+  font-weight: bold;
+  line-height: 1.15;
+  padding: 2px;
+  border: 1px solid #000;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.55), inset -1px -1px 0 rgba(0, 0, 0, 0.45);
+  text-decoration: none;
+}
+
+.btn88-navy { background: #000080; color: #fff; }
+.btn88-teal { background: #008080; color: #fff; }
+.btn88-black { background: #000; color: #ffff00; }
+.btn88-silver { background: #c0c0c0; color: #000; }
+.btn88-silver:visited { color: #000; }
+
+/* --- Guestbook entries: pinned notes, approved by the webmaster --- */
+.guestbook-entry {
+  margin: 10px 0;
+  padding: 8px 10px;
+  background: #ffffe1;
+  border: 2px solid #7f7f7f;
+  border-right-color: #fff;
+  border-bottom-color: #fff;
+}
+
+.guestbook-entry-head {
+  margin-top: 0;
+  font-family: "MS Sans Serif", Tahoma, Verdana, sans-serif;
+  font-size: 13px;
+}
+
+.guestbook-entry-date {
+  margin-left: 8px;
+  color: #555;
+  font-family: "Courier New", monospace;
+}
+
+/* --- 404 page styled as a genuine blue screen --- */
+.bsod-panel {
+  background: #0000aa;
+  color: #fff;
+  font-family: "Courier New", monospace;
+  border: 2px solid #fff;
+  border-right-color: #555;
+  border-bottom-color: #555;
+}
+
+.bsod-panel a {
+  color: #ffff00;
+}
+
+.bsod-panel-title {
+  text-align: center;
+  font-weight: bold;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track {
+    animation: none;
+  }
+
+  .party-mode .desktop,
+  body.virus-mode .desktop {
+    animation: none;
+  }
+}
+
+
+/* --- Pixel icons for the newest pages --- */
+.pixel-globe {
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2732%27%20height%3D%2732%27%20shape-rendering%3D%27crispEdges%27%3E%3Ccircle%20cx%3D%2716%27%20cy%3D%2716%27%20r%3D%2713%27%20fill%3D%27%230080ff%27%20stroke%3D%27%23000%27%20stroke-width%3D%272%27%2F%3E%3Cellipse%20cx%3D%2716%27%20cy%3D%2716%27%20rx%3D%276%27%20ry%3D%2713%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%272%27%2F%3E%3Crect%20x%3D%273%27%20y%3D%2715%27%20width%3D%2726%27%20height%3D%272%27%20fill%3D%27%23000%27%2F%3E%3C%2Fsvg%3E");
+}
+
+.pixel-newspaper {
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2732%27%20height%3D%2732%27%20shape-rendering%3D%27crispEdges%27%3E%3Crect%20x%3D%274%27%20y%3D%275%27%20width%3D%2724%27%20height%3D%2723%27%20fill%3D%27%23000%27%2F%3E%3Crect%20x%3D%276%27%20y%3D%277%27%20width%3D%2720%27%20height%3D%2719%27%20fill%3D%27%23fff%27%2F%3E%3Crect%20x%3D%278%27%20y%3D%279%27%20width%3D%2710%27%20height%3D%276%27%20fill%3D%27%23000%27%2F%3E%3Crect%20x%3D%278%27%20y%3D%2717%27%20width%3D%2716%27%20height%3D%272%27%20fill%3D%27%23808080%27%2F%3E%3Crect%20x%3D%278%27%20y%3D%2721%27%20width%3D%2712%27%20height%3D%272%27%20fill%3D%27%23808080%27%2F%3E%3C%2Fsvg%3E");
+}
+
+/* --- Window menu bar (File / Edit / View / Help) --- */
+.menubar {
+  display: flex;
+  gap: 2px;
+  padding: 2px 6px;
+  background: #c0c0c0;
+  border-bottom: 1px solid #808080;
+}
+
+.menu {
+  position: relative;
+}
+
+.menu-btn {
+  background: transparent;
+  border: 0;
+  font-family: inherit;
+  font-size: 13px;
+  padding: 3px 8px;
+  cursor: default;
+  color: #000;
+}
+
+.menu-btn:hover,
+.menu.open .menu-btn {
+  background: #000080;
+  color: #fff;
+}
+
+.menu-dropdown {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: 215px;
+  padding: 2px;
+  background: #c0c0c0;
+  border: 2px solid #fff;
+  border-right-color: #444;
+  border-bottom-color: #444;
+  box-shadow: 2px 2px 0 #000;
+  z-index: 40;
+}
+
+.menu.open .menu-dropdown {
+  display: block;
+}
+
+.menu-dropdown button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 0;
+  font-family: inherit;
+  font-size: 13px;
+  padding: 4px 10px;
+  cursor: default;
+  color: #000;
+  white-space: nowrap;
+}
+
+.menu-dropdown button:hover {
+  background: #000080;
+  color: #fff;
+}
+
+.menu-sep {
+  border: 0;
+  border-top: 1px solid #808080;
+  border-bottom: 1px solid #fff;
+  margin: 3px 2px;
+}
+
+/* --- NEW! badge (What's New) --- */
+.new-badge {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 0 3px;
+  background: #f00;
+  color: #ff0;
+  font-family: "MS Sans Serif", Tahoma, Verdana, sans-serif;
+  font-size: 9px;
+  font-weight: bold;
+  line-height: 14px;
+  vertical-align: 2px;
+  animation: new-blink 1.1s steps(2, start) infinite;
+}
+
+@keyframes new-blink {
+  to { visibility: hidden; }
+}
+
+/* --- Start menu Programs cascade --- */
+.start-submenu-wrap {
+  position: relative;
+}
+
+.start-submenu {
+  display: none;
+  position: absolute;
+  left: 100%;
+  bottom: 0;
+  width: 190px;
+  padding: 2px;
+  background: #c0c0c0;
+  border: 2px solid #fff;
+  border-right-color: #444;
+  border-bottom-color: #444;
+  box-shadow: 2px 2px 0 #000;
+  z-index: 25;
+}
+
+.start-submenu-wrap:hover .start-submenu,
+.start-submenu-wrap.open .start-submenu {
+  display: block;
+}
+
+/* --- App windows (Notepad) --- */
+.app-window {
+  top: 60px;
+  left: max(10px, calc(50vw - 300px));
+  width: min(600px, calc(100vw - 12px));
+  z-index: 55;
+}
+
+.notepad-text {
+  display: block;
+  width: 100%;
+  height: 340px;
+  padding: 8px;
+  border: 0;
+  resize: none;
+  background: #fff;
+  color: #000;
+  font-family: "Courier New", monospace;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.app-titlebar {
+  touch-action: none;
+}
+
+/* --- Run dialog --- */
+.run-dialog input[type="text"] {
+  width: 100%;
+  font-family: inherit;
+  font-size: 14px;
+  padding: 5px;
+  border: 2px solid #7f7f7f;
+  border-right-color: #fff;
+  border-bottom-color: #fff;
+  background: #fff;
+}
+
+.run-hint {
+  font-size: 12px;
+  color: #333;
+}
+
+.run-error {
+  min-height: 16px;
+  margin-bottom: 0;
+  color: #b00020;
+  font-size: 13px;
+}
+
+/* --- Parody 468x60 banner ad slot (opt-in gag) --- */
+.banner-ad {
+  position: relative;
+  width: min(468px, 92vw);
+  height: 60px;
+  margin: 14px auto 0;
+  padding-top: 9px;
+  background: linear-gradient(90deg, #000080, #1084d0 55%, #b8860b);
+  border: 2px solid #000;
+  color: #fff;
+  text-align: center;
+}
+
+.banner-ad[hidden] {
+  display: none !important;
+}
+
+.banner-ad-label {
+  position: absolute;
+  top: 2px;
+  left: 6px;
+  font-size: 8px;
+}
+
+.banner-ad-close {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+}
+
+.banner-ad-text {
+  margin: 2px 0 0;
+  font-family: Tahoma, Verdana, sans-serif;
+  font-size: 20px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+.banner-ad-sub {
+  margin: 0;
+  font-size: 9px;
+}
+
+/* --- Webring strip --- */
+.webring {
+  font-size: 13px;
+}
+
+/* --- Sparkle cursor trail (opt-in gag) --- */
+.sparkle {
+  position: fixed;
+  pointer-events: none;
+  z-index: 110;
+  font-size: 15px;
+  line-height: 1;
+  text-shadow: 0 0 2px #fff;
+  animation: sparkle-pop 0.75s ease-out forwards;
+}
+
+@keyframes sparkle-pop {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+  100% { opacity: 0; transform: translate(-50%, -190%) scale(0.35) rotate(70deg); }
+}
+
+/* --- Screensaver (Mystify) --- */
+.screensaver {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: #000;
+  z-index: 120;
+  display: none;
+  cursor: none;
+}
+
+.screensaver.active {
+  display: block;
+}
+
+/* --- What's New entries + link list --- */
+.news-entry-head {
+  margin-top: 0;
+  font-family: "MS Sans Serif", Tahoma, Verdana, sans-serif;
+  font-size: 13px;
+}
+
+.news-entry-date {
+  margin-left: 8px;
+  color: #555;
+  font-family: "Courier New", monospace;
+}
+
+.link-list {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.link-entry {
+  margin: 7px 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .new-badge {
+    animation: none;
+  }
+}
+
 @media (max-width: 700px) {
+  /* Icons would hide behind the window at this width; the nav bar,
+     Start menu and taskbar remain the way around. */
+  .desktop-icons {
+    display: none;
+  }
+
+  .desktop {
+    padding: 10px;
+  }
+
   .hero-profile {
     flex-direction: column;
   }
@@ -1202,5 +1824,22 @@ button.card-slot {
 
   .solitaire-window {
     width: calc(100vw - 12px);
+  }
+
+  /* Cascade opens downward instead of off the right edge */
+  .start-submenu {
+    left: 0;
+    bottom: auto;
+    top: 100%;
+  }
+
+  .app-window {
+    top: 8px;
+    left: 6px;
+    width: calc(100vw - 12px);
+  }
+
+  .notepad-text {
+    height: 300px;
   }
 }

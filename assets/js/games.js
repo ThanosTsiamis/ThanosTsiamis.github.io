@@ -107,9 +107,9 @@
     mineFinished = false;
     mineSeconds = 0;
     flagMode = false;
-    mineReset.textContent = "🙂";
+    mineReset.classList.remove("face-dead", "face-win");
     mineStatus.textContent = "Clear the field without hitting a mine.";
-    mineFlagMode.textContent = "🚩 Flag mode: off";
+    mineFlagMode.textContent = "Flag mode: off";
     mineFlagMode.setAttribute("aria-pressed", "false");
     renderMineBoard();
   }
@@ -155,7 +155,8 @@
     if (cell.mine) {
       mineFinished = true;
       stopMineTimer();
-      mineReset.textContent = "😵";
+      mineReset.classList.add("face-dead");
+      mineReset.classList.remove("face-win");
       mineStatus.textContent = "Boom! Select the face to try again.";
       mineBoard.forEach(function (boardCell) {
         if (boardCell.mine) boardCell.revealed = true;
@@ -174,7 +175,8 @@
     if (safeCellsRevealed === mineBoard.length - mineTotal) {
       mineFinished = true;
       stopMineTimer();
-      mineReset.textContent = "😎";
+      mineReset.classList.add("face-win");
+      mineReset.classList.remove("face-dead");
       mineStatus.textContent = "Field cleared! You win.";
       mineBoard.forEach(function (boardCell) {
         if (boardCell.mine) boardCell.flagged = true;
@@ -240,7 +242,7 @@
 
   mineFlagMode.addEventListener("click", function () {
     flagMode = !flagMode;
-    mineFlagMode.textContent = "🚩 Flag mode: " + (flagMode ? "on" : "off");
+    mineFlagMode.textContent = "Flag mode: " + (flagMode ? "on" : "off");
     mineFlagMode.setAttribute("aria-pressed", flagMode ? "true" : "false");
   });
 

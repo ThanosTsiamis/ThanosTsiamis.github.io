@@ -4,14 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ page.title }} | {{ site.title }}</title>
-  <meta name="description" content="{{ site.description }}">
+  <meta name="description" content="{{ page.description | default: site.description }}">
+  <link rel="canonical" href="{{ page.url | absolute_url }}">
+  <meta name="theme-color" content="#008080">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{ site.title }}">
+  <meta property="og:title" content="{{ page.title }} | {{ site.title }}">
+  <meta property="og:description" content="{{ page.description | default: site.description }}">
+  <meta property="og:url" content="{{ page.url | absolute_url }}">
+  <meta property="og:image" content="{{ '/assets/profile.jpg' | absolute_url }}">
+  <meta name="twitter:card" content="summary">
   <link rel="icon" type="image/x-icon" href="{{ '/favicon.ico' | relative_url }}">
   <link rel="stylesheet" href="{{ '/assets/css/win98.css' | relative_url }}">
 </head>
 <body>
   <div class="cookie-banner" id="cookie-banner">
     This website uses cookies to ensure you get the best experience on our website.
-    <a href="#">Learn more</a>
+    <a href="https://www.google.com/policies/technologies/cookies" target="_blank" rel="noopener noreferrer">Learn more</a>
     <button type="button" id="cookie-accept">Got it!</button>
   </div>
 
@@ -40,8 +49,19 @@
         <span class="desktop-icon-label">Solitaire</span>
       </button>
       {% for item in site.data.navigation %}
+      {% assign icon_class = "pixel-shortcut" %}
+      {% case item.label %}
+      {% when "Home" %}{% assign icon_class = "pixel-home" %}
+      {% when "Projects" %}{% assign icon_class = "pixel-folder" %}
+      {% when "Curriculum Vitae" %}{% assign icon_class = "pixel-document" %}
+      {% when "Contact" %}{% assign icon_class = "pixel-mail" %}
+      {% when "Guestbook" %}{% assign icon_class = "pixel-notepad" %}
+      {% when "What's New" %}{% assign icon_class = "pixel-newspaper" %}
+      {% when "Links" %}{% assign icon_class = "pixel-globe" %}
+      {% when "About" %}{% assign icon_class = "pixel-book" %}
+      {% endcase %}
       <a class="desktop-icon" id="icon-{{ item.label | slugify }}" data-default-x="14" data-default-y="{{ forloop.index0 | plus: 2 | times: 78 | plus: 16 }}" href="{{ item.url | relative_url }}">
-        <span class="pixel-desktop-icon pixel-shortcut" aria-hidden="true"></span>
+        <span class="pixel-desktop-icon {{ icon_class }}" aria-hidden="true"></span>
         <span class="desktop-icon-label">{{ item.label }}</span>
       </a>
       {% endfor %}
@@ -49,6 +69,7 @@
 
     <div class="window" id="main-window">
       <div class="titlebar">
+        <span class="titlebar-icon" aria-hidden="true"></span>
         <span class="title">{{ page.title }}</span>
         <div class="window-buttons">
           <button type="button" class="btn" id="win-min" aria-label="Minimize">_</button>
@@ -56,6 +77,41 @@
           <button type="button" class="btn" id="win-close" aria-label="Close">X</button>
         </div>
       </div>
+      <nav class="menubar" aria-label="Window menu">
+        <div class="menu">
+          <button type="button" class="menu-btn" aria-haspopup="true" aria-expanded="false">File</button>
+          <div class="menu-dropdown" role="menu">
+            <button type="button" role="menuitem" data-menu-action="print">Print...</button>
+            <button type="button" role="menuitem" data-menu-action="save-page">Save Page As...</button>
+            <hr class="menu-sep">
+            <button type="button" role="menuitem" data-menu-action="close-window">Close</button>
+          </div>
+        </div>
+        <div class="menu">
+          <button type="button" class="menu-btn" aria-haspopup="true" aria-expanded="false">Edit</button>
+          <div class="menu-dropdown" role="menu">
+            <button type="button" role="menuitem" data-menu-action="copy-url">Copy Page Address</button>
+            <button type="button" role="menuitem" data-menu-action="select-all">Select All</button>
+          </div>
+        </div>
+        <div class="menu">
+          <button type="button" class="menu-btn" aria-haspopup="true" aria-expanded="false">View</button>
+          <div class="menu-dropdown" role="menu">
+            <button type="button" role="menuitem" data-menu-action="refresh">Refresh</button>
+            <button type="button" role="menuitem" data-menu-action="scanlines">Toggle Scanlines</button>
+            <button type="button" role="menuitem" data-menu-action="party">Toggle Party Mode</button>
+            <button type="button" role="menuitem" data-menu-action="fullscreen">Full Screen</button>
+          </div>
+        </div>
+        <div class="menu">
+          <button type="button" class="menu-btn" aria-haspopup="true" aria-expanded="false">Help</button>
+          <div class="menu-dropdown" role="menu">
+            <button type="button" role="menuitem" data-menu-action="help">Keyboard Shortcuts &amp; Secrets...</button>
+            <button type="button" role="menuitem" data-menu-action="notepad">About This Site (Notepad)</button>
+            <button type="button" role="menuitem" data-menu-action="screensaver">Screensaver Now</button>
+          </div>
+        </div>
+      </nav>
       <nav id="main-nav" class="top-nav" aria-label="Primary">
         {% include nav-links.html %}
       </nav>
@@ -69,17 +125,66 @@
     </div>
   </div>
 
+  <div class="banner-ad" id="banner-ad" hidden>
+    <span class="banner-ad-label">Advertisement (parody)</span>
+    <button type="button" class="btn banner-ad-close" id="banner-ad-close" aria-label="Close banner ad">X</button>
+    <p class="banner-ad-text">YOUR AD HERE — 468&times;60</p>
+    <p class="banner-ad-sub">Geocities made us do it. This slot is decorative and strictly opt-in.</p>
+  </div>
+
   <div id="site-footer" class="site-footer">
     <p>Follow: {% include social-links.html %}</p>
-    <p>© {{ "now" | date: "%Y" }} Thanos Tsiamis. Powered by Jekyll.</p>
+    <p>
+      You are visitor
+      <span class="hit-counter" id="hit-counter" title="Odometer counter for visits from this browser" aria-label="Visit counter, starts counting in this browser">000000</span>
+      · Last updated: {{ "now" | date: "%Y-%m-%d" }}
+    </p>
+    <p class="button-row">
+      <span class="btn88 btn88-navy">THANOS.NET</span>
+      <span class="btn88 btn88-teal">Jekyll Inside!</span>
+      <span class="btn88 btn88-black">Best at 800×600</span>
+      <a class="btn88 btn88-silver" href="{{ '/guestbook/' | relative_url }}">Sign Guestbook</a>
+    </p>
+    {% assign ring = site.data.webring %}
+    {% assign ring_size = ring.members | size %}
+    {% assign self_index = 0 %}
+    {% assign site_slash_url = site.url | append: "/" %}
+    {% for member in ring.members %}
+    {% if member.url == site_slash_url %}{% assign self_index = forloop.index0 %}{% endif %}
+    {% endfor %}
+    {% assign prev_index = self_index | minus: 1 | plus: ring_size | modulo: ring_size %}
+    {% assign next_index = self_index | plus: 1 | modulo: ring_size %}
+    {% assign random_index = "now" | date: "%s" | modulo: ring_size %}
+    {% assign prev_member = ring.members | slice: prev_index, 1 | first %}
+    {% assign next_member = ring.members | slice: next_index, 1 | first %}
+    {% assign random_member = ring.members | slice: random_index, 1 | first %}
+    <p class="webring">
+      This site is a proud member of {{ ring.ring_name }}:
+      <a href="{{ prev_member.url }}" rel="prev">&laquo; Prev</a> |
+      <a href="{{ random_member.url }}">Random</a> |
+      <a href="{{ next_member.url }}" rel="next">Next &raquo;</a>
+      {% if ring_size == 1 %}<br>(Currently a ring of one. Prospective members: sign the <a href="{{ '/guestbook/' | relative_url }}">guestbook</a> and make yourself known.){% endif %}
+    </p>
+    <p>© {{ "now" | date: "%Y" }} Thanos Tsiamis. Powered by Jekyll. Best viewed with a CRT monitor and the sound on.</p>
   </div>
 
   <div class="start-menu" id="start-menu" aria-hidden="true">
-    <div class="start-menu-head">Windows 98</div>
+    <div class="start-menu-banner" aria-hidden="true">Windows<span>98</span></div>
+    <div class="start-menu-inner">
     {% include nav-links.html %}
-    <button type="button" class="start-menu-action" id="start-minesweeper">🎯 Minesweeper</button>
-    <button type="button" class="start-menu-action" id="start-solitaire">🂡 Solitaire</button>
+    <div class="start-submenu-wrap">
+      <button type="button" class="start-menu-action start-menu-cascade" id="start-programs" aria-haspopup="true" aria-expanded="false">Programs <span aria-hidden="true">&#9656;</span></button>
+      <div class="start-submenu" id="start-programs-menu" role="menu">
+        <button type="button" class="start-menu-action" id="start-minesweeper" role="menuitem">Minesweeper</button>
+        <button type="button" class="start-menu-action" id="start-solitaire" role="menuitem">Solitaire</button>
+        <button type="button" class="start-menu-action" id="start-notepad" role="menuitem" data-start-action="notepad">Notepad</button>
+        <button type="button" class="start-menu-action" id="start-screensaver" role="menuitem" data-start-action="screensaver">Screensaver</button>
+      </div>
+    </div>
+    <button type="button" class="start-menu-action" id="start-help" data-start-action="help">Help</button>
+    <button type="button" class="start-menu-action" id="start-run" data-start-action="run">Run...</button>
     <button type="button" class="start-menu-action" id="shutdown-btn">Shut Down...</button>
+    </div>
   </div>
 
   <div class="secret-toast" id="secret-toast" aria-live="polite"></div>
@@ -88,6 +193,11 @@
     <button type="button" data-action="refresh">Refresh</button>
     <button type="button" data-action="scanlines">Toggle Scanlines</button>
     <button type="button" data-action="party">Toggle Party Mode</button>
+    <hr class="menu-sep">
+    <button type="button" data-action="banner">Toggle Banner Ad (468&times;60)</button>
+    <button type="button" data-action="sparkles">Toggle Sparkle Trail</button>
+    <button type="button" data-action="screensaver">Screensaver Now</button>
+    <hr class="menu-sep">
     <button type="button" data-action="virus">Run totally-not-virus.exe</button>
     <button type="button" data-action="about">About This Site</button>
   </div>
@@ -137,6 +247,91 @@
     </div>
   </div>
 
+  <div class="system-dialog" id="help-dialog" aria-hidden="true" role="dialog" aria-labelledby="help-dialog-title">
+    <div class="system-dialog-title" id="help-dialog-title">Help — Keyboard Shortcuts &amp; Secrets</div>
+    <div class="system-dialog-body">
+      <p><strong>Right-click the desktop</strong> — a shortcut menu appears (scanlines, party mode, banner ad, sparkles, screensaver).</p>
+      <p><strong>Esc</strong> — close menus and dialogs.</p>
+      <p><strong>Type <code>win98</code></strong> anywhere on the page. Go on, try it.</p>
+      <p><strong>&uarr;&uarr;&darr;&darr;&larr;&rarr;&larr;&rarr; B A</strong> — the other one. You know the one.</p>
+      <p><strong>Click Start 7 times, fast</strong> — fatal exception included at no extra charge.</p>
+      <p><strong>Start &gt; Programs &gt; Screensaver</strong> — or just leave the page alone for a minute.</p>
+      <p><strong>Start &gt; Run...</strong> — try <code>projects</code>, <code>guestbook</code> or <code>minesweeper</code>.</p>
+      <p><strong>File &gt; Print...</strong> — prints the page. No threats were made.</p>
+    </div>
+    <div class="system-dialog-actions">
+      <button type="button" class="retro-btn" id="help-close">Close</button>
+    </div>
+  </div>
+
+  <form class="system-dialog run-dialog" id="run-dialog" aria-hidden="true" aria-labelledby="run-dialog-title">
+    <div class="system-dialog-title" id="run-dialog-title">Run</div>
+    <div class="system-dialog-body">
+      <p>Type the name of a page, program, or friend's homepage, and Windows will open it for you:</p>
+      <label class="field-label" for="run-input">Open:</label>
+      <input id="run-input" name="run-command" type="text" autocomplete="off" spellcheck="false" aria-describedby="run-error">
+      <p class="run-hint">Try: <code>projects</code>, <code>guestbook</code>, <code>notepad</code>, <code>minesweeper</code>, <code>screensaver</code></p>
+      <p class="run-error" id="run-error" role="alert"></p>
+    </div>
+    <div class="system-dialog-actions">
+      <button type="submit" class="retro-btn" id="run-ok">OK</button>
+      <button type="button" class="retro-btn" id="run-cancel">Cancel</button>
+      <button type="button" class="retro-btn" id="run-browse">Browse...</button>
+    </div>
+  </form>
+
+  <section class="game-window app-window notepad-window" id="notepad-window" aria-hidden="true" aria-label="Notepad">
+    <div class="game-titlebar app-titlebar">
+      <span>Notepad — README.TXT</span>
+      <button type="button" class="btn game-close" id="notepad-close" aria-label="Close Notepad">X</button>
+    </div>
+    <div class="game-menubar" aria-hidden="true"><span>File</span><span>Edit</span><span>Search</span><span>Help</span></div>
+    <textarea class="notepad-text" id="notepad-text" readonly aria-label="README text file contents">README.TXT — THANOS98 PERSONAL WEBSITE
+=====================================
+
+Welcome, traveller. You have reached the homepage of Thanos Tsiamis:
+software engineer, categorical-outlier enthusiast, and keeper of this
+single (1) Windows 98 desktop.
+
+CONTENTS
+--------
+  Home             - you are (probably) coming from here
+  Projects         - FIONA, security research, open-source work
+  Curriculum Vitae - the employable bits, professionally formatted
+  Contact          - drop the webmaster a line
+  Guestbook        - sign it. Sign it before you leave. Seriously.
+  What's New       - an honest changelog
+  Links            - the blogroll
+  About            - the person behind the pixels
+
+SYSTEM REQUIREMENTS
+-------------------
+  * A browser (any flavour; the fancier the bevels, the better)
+  * Sound on, for the full startup experience
+  * CRT monitor recommended, not required
+  * Best viewed at 800x600. Results may vary at higher resolutions,
+    where the truth is easier to read.
+
+KNOWN ISSUES
+------------
+  * The Recycle Bin contains 3 items. The webmaster knows what they
+    are. The webmaster will not say.
+  * Shutting down via Start > Shut Down... makes the window go away.
+    It comes back. It always comes back.
+  * If you see a blue screen, press any key to continue.
+
+---------------- GUESTBOOK TRANSMISSION ----------------
+{% for entry in site.data.guestbook.entries %}
+From: {{ entry.name }}  ({{ entry.date }})
+{{ entry.message }}
+
+{% endfor %}------------------------------------------------------------
+EOF — end of transmission. Thanks for surfing. Come back soon!
+</textarea>
+  </section>
+
+  <canvas class="screensaver" id="screensaver-canvas" aria-hidden="true"></canvas>
+
   <section class="game-window minesweeper-window" id="minesweeper-window" aria-hidden="true" aria-label="Minesweeper">
     <div class="game-titlebar">
       <span>Minesweeper</span>
@@ -146,10 +341,10 @@
     <div class="minesweeper-game">
       <div class="mine-scoreboard">
         <span class="digital-counter" id="mine-count">010</span>
-        <button type="button" class="mine-reset" id="mine-reset" aria-label="Start a new Minesweeper game">🙂</button>
+        <button type="button" class="mine-reset" id="mine-reset" aria-label="Start a new Minesweeper game"><span class="pixel-smiley" aria-hidden="true"></span></button>
         <span class="digital-counter" id="mine-timer">000</span>
       </div>
-      <button type="button" class="mine-flag-mode" id="mine-flag-mode" aria-pressed="false">🚩 Flag mode: off</button>
+      <button type="button" class="mine-flag-mode" id="mine-flag-mode" aria-pressed="false">Flag mode: off</button>
       <div class="mine-grid" id="mine-grid" role="grid" aria-label="Beginner Minesweeper board"></div>
       <p class="game-status" id="mine-status" aria-live="polite">Clear the field without hitting a mine.</p>
     </div>

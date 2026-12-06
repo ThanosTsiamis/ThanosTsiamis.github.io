@@ -1,0 +1,7 @@
+# Webring membership. Add a member here and the footer strip's
+# Prev / Next / Random links recompute automatically on the next build.
+# Be honest: only list rings this site actually belongs to.
+ring_name: "The THANOS98 Webring"
+members:
+  - name: "Thanos Tsiamis"
+    url: "https://thanostsiamis.github.io/"

@@ -1,0 +1,23 @@
+groups:
+  - title: "My corners of the information superhighway"
+    links:
+      - title: "Thanos Tsiamis on GitHub"
+        url: "https://github.com/ThanosTsiamis"
+        description: "Code, issues, pull requests and the occasional 3 a.m. commit."
+      - title: "Thanos Tsiamis on LinkedIn"
+        url: "https://www.linkedin.com/in/thanos-tsiamis"
+        description: "The professional suit version of this website."
+      - title: "FIONA on IEEE Xplore"
+        url: "https://ieeexplore.ieee.org/abstract/document/11262587"
+        description: "Detecting outliers in categorical attributes — Best Demo Award, ICDCS '25. My magnus opus."
+  - title: "Surf further"
+    links:
+      - title: "NeoCities"
+        url: "https://neocities.org/"
+        description: "Personal websites are alive and well. This site would fit right in."
+      - title: "Windows 98 (Wikipedia)"
+        url: "https://en.wikipedia.org/wiki/Windows_98"
+        description: "Everything about the operating system this desktop is lovingly imitating."
+      - title: "Jekyll"
+        url: "https://jekyllrb.com/"
+        description: "The static site generator minimizing the load under these very pixels."

@@ -1,7 +1,7 @@
 title: "Thanos Tsiamis"
 description: "Retro personal website"
 baseurl: ""
-url: ""
+url: "https://thanostsiamis.github.io"
 markdown: kramdown
 theme: null
 plugins: []

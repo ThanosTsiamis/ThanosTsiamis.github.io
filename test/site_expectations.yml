@@ -19,6 +19,15 @@ home:
     - mine-grid
     - solitaire-window
     - solitaire-tableau
+    - hit-counter
+    - banner-ad
+    - screensaver-canvas
+    - help-dialog
+    - run-dialog
+    - run-input
+    - notepad-window
+    - start-programs
+    - start-run
   js_hooks:
     - function playStartupSound()
     - function playErrorSound()
@@ -26,6 +35,11 @@ home:
     - function startVirusPrank()
     - function newMineGame()
     - function newSolitaireGame()
+    - function startScreensaver()
+    - function openNotepad()
+    - function runCommand(rawCommand)
+    - function toggleBannerAd()
+    - function toggleSparkleTrail()
   required_attributes:
     - data-action="virus"
 
@@ -59,6 +73,15 @@ pages:
     - Podman Desktop
     - Add configurable scrollback for terminal instances
     - Podman Desktop 1.23.0 milestone
+  whats-new/index.html:
+    - What's New
+    - The desktop gets a grown-up window manager
+    - Homepage staples installed
+  links/index.html:
+    - Cool Links
+    - Surf further
+    - NeoCities
+    - FIONA on IEEE Xplore
   projects/index.html:
     - Projects I am interested in
     - My magnus opus
